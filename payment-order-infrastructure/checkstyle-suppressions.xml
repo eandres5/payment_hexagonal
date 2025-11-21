@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<!DOCTYPE suppressions PUBLIC
+        "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN"
+        "https://checkstyle.org/dtds/suppressions_1_2.dtd">
+
+<suppressions>
+    <!-- Suppress all checks for generated code from openapi-generator -->
+    <suppress checks=".*" files=".*[\\/]target[\\/]generated-sources[\\/].*"/>
+
+    <!-- Suppress checks for OpenAPI generated models and APIs -->
+    <suppress checks=".*" files=".*[\\/]infrastructure[\\/]adapters[\\/]input[\\/]rest[\\/]api[\\/].*"/>
+    <suppress checks=".*" files=".*[\\/]infrastructure[\\/]adapters[\\/]input[\\/]rest[\\/]model[\\/].*"/>
+
+    <!-- Allow longer lines in test files for readability -->
+    <suppress checks="LineLength" files=".*Test\.java"/>
+    <suppress checks="LineLength" files=".*IT\.java"/>
+
+    <!-- Allow more parameters in test setup methods -->
+    <suppress checks="ParameterNumber" files=".*Test\.java"/>
+    <suppress checks="ParameterNumber" files=".*IT\.java"/>
+
+    <!-- Allow public visibility for test data builders -->
+    <suppress checks="VisibilityModifier" files=".*Builder\.java"/>
+    <suppress checks="VisibilityModifier" files=".*TestDataFactory\.java"/>
+
+    <suppress checks="HideUtilityClassConstructor" files=".*PaymentOrderInfrastructureApplication\.java"/>
+
+</suppressions>

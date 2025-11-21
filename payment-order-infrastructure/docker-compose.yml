@@ -1,0 +1,39 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: payment_postgres
+    environment:
+      POSTGRES_DB: paymentdb
+      POSTGRES_USER: adminpostgres
+      POSTGRES_PASSWORD: kiqu7UJ!99snSAA
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - payment-net
+
+  payment-order-service:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: payment_order_service
+    depends_on:
+      - postgres
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/paymentdb
+      SPRING_DATASOURCE_USERNAME: adminpostgres
+      SPRING_DATASOURCE_PASSWORD: kiqu7UJ!99snSAA
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    ports:
+      - "8080:8080"
+    networks:
+      - payment-net
+
+volumes:
+  postgres_data:
+
+networks:
+  payment-net:

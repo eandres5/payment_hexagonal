@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter>
+    <!-- Excluir TODAS las clases generadas por OpenAPI Generator -->
+    <Match>
+        <Package name="~org\.openapitools.*"/>
+    </Match>
+
+    <Match>
+        <Class name="~org\.openapitools\..*"/>
+    </Match>
+
+    <!-- Excluir el paquete específico donde se genera el código -->
+    <Match>
+        <Package name="~com\.bank\.payments\.infrastructure\.adapters\.input\.rest\.api.*"/>
+    </Match>
+
+    <Match>
+        <Package name="~com\.bank\.payments\.infrastructure\.adapters\.input\.rest\.model.*"/>
+    </Match>
+
+    <!-- Excluir clases específicas generadas -->
+    <Match>
+        <Class name="~.*\.PaymentOrdersApi"/>
+    </Match>
+
+    <Match>
+        <Class name="~.*\.ApiUtil"/>
+    </Match>
+
+    <Match>
+        <Source name="~.*\.api\..*\.java"/>
+    </Match>
+
+    <Match>
+        <Source name="~.*\.model\..*\.java"/>
+    </Match>
+
+    <!-- Excluir bugs comunes en código generado -->
+    <Match>
+        <Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/>
+        <Or>
+            <Package name="~org\.openapitools.*"/>
+            <Package name="~.*\.api.*"/>
+            <Package name="~.*\.model.*"/>
+        </Or>
+    </Match>
+
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP"/>
+        <Or>
+            <Package name="~.*\.model.*"/>
+            <Package name="~.*\.dto.*"/>
+        </Or>
+    </Match>
+
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+        <Or>
+            <Package name="~.*\.model.*"/>
+            <Package name="~.*\.dto.*"/>
+        </Or>
+    </Match>
+
+    <!-- Excluir la aplicación principal -->
+    <Match>
+        <Class name="com.bank.payments.PaymentInitiationServiceApplication"/>
+    </Match>
+
+    <!-- Excluir entidades JPA (Lombok genera código que SpotBugs reporta) -->
+    <Match>
+        <Class name="~.*Entity"/>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    </Match>
+</FindBugsFilter>

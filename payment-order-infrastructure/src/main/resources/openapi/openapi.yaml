@@ -1,0 +1,291 @@
+openapi: 3.0.3
+info:
+  title: Payment Initiation API (PaymentOrder BQ)
+  version: 1.0.0
+  description: |
+    Contract-first OpenAPI 3.0 for Payment Initiation / PaymentOrder (BQ) — 
+    Migration target for legacy SOAP PaymentOrderService.
+    Endpoints:
+      - POST /payment-initiation/payment-orders  (submit payment order)
+      - GET  /payment-initiation/payment-orders/{id}  (retrieve payment order)
+      - GET  /payment-initiation/payment-orders/{id}/status  (retrieve status)
+servers:
+  - url: https://api.bank.local
+    description: Local API gateway
+tags:
+  - name: payment-order
+    description: Operations to manage PaymentOrder (Payment Initiation - BIAN)
+
+paths:
+  /payment-initiation/payment-orders:
+    post:
+      tags:
+        - payment-order
+      summary: Initiate a new payment order (PaymentOrder BQ)
+      operationId: submitPaymentOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmitPaymentOrderRequest'
+            examples:
+              sample:
+                value:
+                  externalId: "EXT-123"
+                  debtorIban: "EC12DEBTOR"
+                  creditorIban: "EC98CREDITOR"
+                  amount: 150.75
+                  currency: "USD"
+                  remittanceInfo: "Factura 001-123"
+                  requestedExecutionDate: "2025-10-31"
+      responses:
+        '201':
+          description: Payment order accepted/created
+          headers:
+            Location:
+              description: URL of the created resource
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentOrderDto'
+        '400':
+          description: Invalid request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '409':
+          description: Duplicate externalId (conflict)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        default:
+          description: Unexpected error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  /payment-initiation/payment-orders/{id}:
+    get:
+      tags:
+        - payment-order
+      summary: Retrieve a payment order by id
+      operationId: getPaymentOrderById
+      parameters:
+        - $ref: '#/components/parameters/paymentOrderIdParam'
+      responses:
+        '200':
+          description: Payment order found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentOrderDto'
+        '404':
+          description: Payment order not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        default:
+          description: Unexpected error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  /payment-initiation/payment-orders/{id}/status:
+    get:
+      tags:
+        - payment-order
+      summary: Retrieve status of a payment order
+      operationId: getPaymentOrderStatus
+      parameters:
+        - $ref: '#/components/parameters/paymentOrderIdParam'
+      responses:
+        '200':
+          description: Status retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentOrderStatusDto'
+        '404':
+          description: Payment order not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        default:
+          description: Unexpected error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+components:
+  parameters:
+    paymentOrderIdParam:
+      name: id
+      in: path
+      required: true
+      description: The identifier of the PaymentOrder
+      schema:
+        type: string
+        example: "PO-0001"
+
+  schemas:
+    SubmitPaymentOrderRequest:
+      type: object
+      required:
+        - externalId
+        - debtorIban
+        - creditorIban
+        - amount
+        - currency
+        - requestedExecutionDate
+      properties:
+        externalId:
+          type: string
+          description: Client-supplied unique external identifier for deduplication
+          example: "EXT-123"
+        debtorIban:
+          type: string
+          description: Debtor IBAN/account identifier
+          example: "EC12DEBTOR"
+        creditorIban:
+          type: string
+          description: Creditor IBAN/account identifier
+          example: "EC98CREDITOR"
+        amount:
+          type: number
+          format: double
+          description: Monetary amount
+          example: 150.75
+        currency:
+          type: string
+          description: ISO 4217 currency code
+          example: "USD"
+        remittanceInfo:
+          type: string
+          description: Free-form remittance/reference information
+          example: "Factura 001-123"
+        requestedExecutionDate:
+          type: string
+          format: date
+          description: Date requested for execution
+          example: "2025-10-31"
+
+    SubmitPaymentOrderResponse:
+      type: object
+      required:
+        - paymentOrderId
+        - status
+      properties:
+        paymentOrderId:
+          type: string
+          description: Identifier assigned to the payment order
+          example: "PO-0001"
+        status:
+          type: string
+          description: Initial status of the order (e.g., ACCEPTED, PENDING)
+          example: "ACCEPTED"
+
+    PaymentOrderDto:
+      type: object
+      properties:
+        paymentOrderId:
+          type: string
+          example: "PO-0001"
+        externalId:
+          type: string
+          example: "EXT-123"
+        debtorIban:
+          type: string
+          example: "EC12DEBTOR"
+        creditorIban:
+          type: string
+          example: "EC98CREDITOR"
+        amount:
+          type: number
+          format: double
+          example: 150.75
+        currency:
+          type: string
+          example: "USD"
+        remittanceInfo:
+          type: string
+          example: "Factura 001-123"
+        requestedExecutionDate:
+          type: string
+          format: date
+          example: "2025-10-31"
+        status:
+          type: string
+          description: Current lifecycle status (PENDING, ACCEPTED, SETTLED, REJECTED, CANCELLED)
+          example: "ACCEPTED"
+        createdAt:
+          type: string
+          format: date-time
+          example: "2025-10-30T12:00:00Z"
+        lastUpdated:
+          type: string
+          format: date-time
+          example: "2025-10-30T12:05:00Z"
+
+    PaymentOrderStatusDto:
+      type: object
+      properties:
+        paymentOrderId:
+          type: string
+          example: "PO-0001"
+        status:
+          type: string
+          example: "SETTLED"
+        lastUpdate:
+          type: string
+          format: date-time
+          example: "2025-10-30T16:25:30Z"
+
+    ProblemDetails:
+      type: object
+      description: RFC 7807 Problem Details
+      properties:
+        type:
+          type: string
+          format: uri
+          example: "https://api.bank.local/problems/invalid-request"
+        title:
+          type: string
+          example: "Invalid request"
+        status:
+          type: integer
+          format: int32
+          example: 400
+        detail:
+          type: string
+          example: "externalId is required and must be unique"
+        instance:
+          type: string
+          format: uri
+          example: "/payment-initiation/payment-orders"
+
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-Api-Key
+
+security:
+  - ApiKeyAuth: []
